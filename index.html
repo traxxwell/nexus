@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#080d19">
   <title>NEXUS — Personal Command Center</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css">\n  <link rel="stylesheet" href="calendar.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -55,6 +55,10 @@
           </div>
         </article>
       </section>
+        <article class="panel calendar-panel">
+          <div class="panel-head"><div><p class="eyebrow">YOUR ICLOUD CALENDAR</p><h2>Kommande händelser</h2></div><div class="calendar-tools"><span id="calendar-status" class="calendar-status">Ansluter…</span><button id="calendar-refresh" class="calendar-refresh" type="button">↻ Uppdatera</button></div></div>
+          <div id="calendar-events" class="calendar-events"><div class="calendar-empty">Laddar kalender…</div></div>
+        </article>
       <footer><span>NEXUS <i>•</i> PERSONAL COMMAND CENTER</span><span>BUILT FOR FOCUS</span></footer>
     </main>
   </div>
@@ -72,6 +76,6 @@
     </div>
   </dialog>
   <div id="toast" class="toast" role="status"></div>
-  <script src="app.js"></script>
+  <script src="app.js"></script>\n  <script src="calendar.js"></script>
 </body>
 </html>
