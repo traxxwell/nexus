@@ -46,7 +46,7 @@ function renderHistory() {
   if (!historyRows.length) { host.innerHTML='<div class="empty-state">Inga registreringar ännu.</div>'; return; }
   host.innerHTML=historyRows.slice(0,7).map(row=>{
     const plus=row.kind==="earn";
-    return `<div class="history-item"><span class="history-symbol ${plus?"plus":"minus"}">${plus?"＋":"−"}</span><div class="history-copy"><b>${plus?"Ingen rast registrerad":"Uttag av rast"}</b><small>${niceDate(row.event_date)}</small></div><span class="history-amount ${plus?"plus":"minus"}">${plus?"+":"−"}30 min</span></div>`;
+    return `<div class="history-item"><span class="history-symbol ${plus?"plus":"minus"}">${plus?"＋":"−"}</span><div class="history-copy"><b>${plus?"Ingen rast registrerad":"Uttag av rast"}</b><small>${niceDate(row.event_date)}</small></div><span class="history-amount ${plus?"plus":"minus"}">${plus?"+":"−"}30 min</span><button class="delete-entry" type="button" data-entry-id="${row.id}" aria-label="Ta bort registrering" title="Ta bort">×</button></div>`;
   }).join("");
 }
 function render() {
@@ -89,6 +89,29 @@ async function runAction(rpc, successMessage) {
   if(error) { toast(error.message.includes("already")?"Den här onsdagen är redan registrerad.":error.message); updateButtons(); return; }
   balanceMinutes=data.balance_minutes; historyRows=data.entries||historyRows; render(); toast(successMessage);
 }
+$("history").addEventListener("click",async(event)=>{
+  const button=event.target.closest(".delete-entry");
+  if(!button || !client) return;
+  const entry=historyRows.find(row=>row.id===button.dataset.entryId);
+  if(!entry) return;
+  const label=entry.kind==="earn" ? "registreringen av utebliven rast" : "uttaget av rast";
+  if(!window.confirm(`Vill du ta bort ${label} från ${niceDate(entry.event_date)}? Saldo och historik räknas om.`)) return;
+  button.disabled=true;
+  try {
+    const {data,error}=await client.rpc("nexus_timebank_delete_entry",{
+      p_workspace_key:workspaceKey,
+      p_entry_id:entry.id
+    });
+    if(error) throw error;
+    balanceMinutes=data.balance_minutes||0;
+    historyRows=data.entries||[];
+    render();
+    toast("Registreringen har tagits bort.");
+  } catch(err) {
+    button.disabled=false;
+    toast("Kunde inte ta bort registreringen: "+(err.message||"okänt fel"));
+  }
+});
 $("earn-btn").addEventListener("click",()=>runAction("nexus_timebank_earn","30 minuter har lagts till i tidsbanken."));
 $("spend-btn").addEventListener("click",()=>runAction("nexus_timebank_spend","30 minuter har tagits ut."));
 $("settings-btn").addEventListener("click",()=>{
