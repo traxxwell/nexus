@@ -41,7 +41,7 @@ begin
     into v_balance
     from public.nexus_timebank_entries where workspace_key=p_workspace_key;
   select coalesce(jsonb_agg(jsonb_build_object(
-    'event_date',event_date,'kind',kind,'minutes',minutes,'created_at',created_at
+    'id',id,'event_date',event_date,'kind',kind,'minutes',minutes,'created_at',created_at
   ) order by event_date desc,created_at desc),'[]'::jsonb)
     into v_entries
     from (select * from public.nexus_timebank_entries
@@ -99,7 +99,7 @@ returns jsonb
 language plpgsql
 security definer
 set search_path = public
-as $
+as $function$
 begin
   if p_workspace_key is null or length(p_workspace_key) < 24 then
     raise exception 'Invalid workspace key';
@@ -107,7 +107,7 @@ begin
   delete from public.nexus_timebank_entries where workspace_key = p_workspace_key;
   return public.nexus_timebank_state(p_workspace_key);
 end;
-$;
+$function$;
 
 revoke all on function public.nexus_timebank_spend(text) from public;
 revoke all on function public.nexus_timebank_reset(text) from public;
@@ -115,3 +115,26 @@ grant execute on function public.nexus_timebank_state(text) to anon, authenticat
 grant execute on function public.nexus_timebank_earn(text) to anon, authenticated;
 grant execute on function public.nexus_timebank_spend(text) to anon, authenticated;
 grant execute on function public.nexus_timebank_reset(text) to anon, authenticated;
+
+-- Remove one selected registration from the current workspace.
+create or replace function public.nexus_timebank_delete_entry(p_workspace_key text, p_entry_id uuid)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $function$
+begin
+  if p_workspace_key is null or length(p_workspace_key) < 24 then
+    raise exception 'Invalid workspace key';
+  end if;
+  delete from public.nexus_timebank_entries
+    where workspace_key = p_workspace_key and id = p_entry_id;
+  if not found then
+    raise exception 'Entry not found';
+  end if;
+  return public.nexus_timebank_state(p_workspace_key);
+end;
+$function$;
+
+revoke all on function public.nexus_timebank_delete_entry(text,uuid) from public;
+grant execute on function public.nexus_timebank_delete_entry(text,uuid) to anon, authenticated;
