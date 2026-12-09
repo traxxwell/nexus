@@ -154,5 +154,5 @@ function showFocus(){
     else {el.textContent="Inget fokus registrerat ännu.";el.classList.add("empty");}
   } catch {}
 }
-document.querySelectorAll(".quick-link").forEach(btn=>btn.addEventListener("click",()=>toast(`${btn.dataset.note} byggs i en kommande version.`)));
+document.querySelectorAll("button.quick-link").forEach(btn=>btn.addEventListener("click",()=>toast(`${btn.dataset.note} byggs i en kommande version.`)));
 updateClock(); setInterval(updateClock,15000); showFocus(); connect();
