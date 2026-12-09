@@ -94,7 +94,24 @@ $$;
 
 revoke all on function public.nexus_timebank_state(text) from public;
 revoke all on function public.nexus_timebank_earn(text) from public;
+create or replace function public.nexus_timebank_reset(p_workspace_key text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $
+begin
+  if p_workspace_key is null or length(p_workspace_key) < 24 then
+    raise exception 'Invalid workspace key';
+  end if;
+  delete from public.nexus_timebank_entries where workspace_key = p_workspace_key;
+  return public.nexus_timebank_state(p_workspace_key);
+end;
+$;
+
 revoke all on function public.nexus_timebank_spend(text) from public;
+revoke all on function public.nexus_timebank_reset(text) from public;
 grant execute on function public.nexus_timebank_state(text) to anon, authenticated;
 grant execute on function public.nexus_timebank_earn(text) to anon, authenticated;
 grant execute on function public.nexus_timebank_spend(text) to anon, authenticated;
+grant execute on function public.nexus_timebank_reset(text) to anon, authenticated;
