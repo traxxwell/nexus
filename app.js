@@ -101,6 +101,22 @@ $("save-settings").addEventListener("click",async()=>{
   localStorage.setItem(SETTINGS_KEY,JSON.stringify(cfg)); $("settings-status").textContent="Sparat. Ansluter…";
   await connect(); $("settings-dialog").close(); toast("Anslutningsinställningar sparade.");
 });
+$("reset-timebank").addEventListener("click",async()=>{
+  if(!client || !workspaceKey) { toast("Anslut tidbanken först."); return; }
+  if(!window.confirm("Vill du nollställa hela tidbanken? Saldot blir 00:00 och all historik raderas permanent.")) return;
+  const button=$("reset-timebank");
+  button.disabled=true;
+  try {
+    const {data,error}=await client.rpc("nexus_timebank_reset",{p_workspace_key:workspaceKey});
+    if(error) throw error;
+    balanceMinutes=data.balance_minutes||0;
+    historyRows=data.entries||[];
+    render();
+    toast("Tidbanken är nollställd.");
+  } catch(err) {
+    toast("Kunde inte nollställa: "+(err.message||"okänt fel"));
+  } finally { button.disabled=false; }
+});
 $("clear-settings").addEventListener("click",()=>{
   localStorage.removeItem(SETTINGS_KEY); client=null; workspaceKey=""; balanceMinutes=0; historyRows=[]; render();
   $("settings-dialog").close(); toast("Molnanslutningen har rensats.");
