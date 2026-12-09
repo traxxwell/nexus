@@ -37,7 +37,7 @@
       const value = day.times[i];
       const cls = person === "Tony" ? "staff-person tony" : "staff-person";
       const valueClass = value === "L" ? "off" : value === "Tid?" ? "unknown" : "";
-      const shown = value === "L" ? "Ledig" : value;
+      const shown = value === "L" ? "Ledig" : value === "FL" ? "Föräldraledig" : value;
       return '<div class="'+cls+'"><strong>'+esc(person)+'</strong><span class="'+valueClass+'">'+esc(shown)+'</span></div>';
     }).join("")+'</article>';
   }).join("");
