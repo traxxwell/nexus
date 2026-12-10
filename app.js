@@ -51,7 +51,7 @@ function renderHistory() {
 }
 function render() {
   $("balance").textContent=fmtMinutes(balanceMinutes);
-  const wholeBreaks=Math.floor(balanceMinutes/30); const status=$("balance-status"); status.textContent=wholeBreaks>0?"RAST TILLGÄNGLIG": "INGEN RAST TILLGÄNGLIG"; status.classList.toggle("empty",wholeBreaks===0);
+  const wholeBreaks=Math.floor(balanceMinutes/30); const status=$("balance-status"); status.textContent=wholeBreaks===0?"INGEN RAST TILLGÄNGLIG":wholeBreaks===1?"1 RAST TILLGÄNGLIG":`${wholeBreaks} RASTER TILLGÄNGLIGA`; status.classList.toggle("empty",wholeBreaks===0);
   renderHistory(); updateButtons();
 }
 function toast(message) {
