@@ -64,20 +64,20 @@ function getSettings() {
 async function connect() {
   const cfg=getSettings();
   if (!cfg.url || !cfg.key || !cfg.workspace) {
-    client=null; $("connection-label").textContent="LOCAL MODE"; balanceMinutes=0; historyRows=[]; render(); return;
+    client=null; $("connection-label").textContent="LOKALT LÄGE"; balanceMinutes=0; historyRows=[]; render(); return;
   }
   try {
     client=window.supabase.createClient(cfg.url.replace(/\/$/,""),cfg.key);
     workspaceKey=cfg.workspace;
-    $("connection-label").textContent="CONNECTING";
+    $("connection-label").textContent="ANSLUTER";
     const {data,error}=await client.rpc("nexus_timebank_state",{p_workspace_key:workspaceKey});
     if(error) throw error;
     balanceMinutes=data.balance_minutes||0;
     historyRows=data.entries||[];
-    $("connection-label").textContent="CLOUD SYNC";
+    $("connection-label").textContent="MOLNSYNK";
     render();
   } catch(err) {
-    client=null; $("connection-label").textContent="OFFLINE";
+    client=null; $("connection-label").textContent="EJ ANSLUTEN";
     $("bank-message").textContent="Kunde inte ansluta: "+(err.message||"kontrollera inställningarna");
     render();
   }
