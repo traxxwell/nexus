@@ -51,7 +51,7 @@ function renderHistory() {
 }
 function render() {
   $("balance").textContent=fmtMinutes(balanceMinutes);
-  $("balance-caption").textContent=`${Math.floor(balanceMinutes/30)} hela rast${Math.floor(balanceMinutes/30)===1?"":"er"} tillgänglig${Math.floor(balanceMinutes/30)===1?"":"a"}`;
+  const wholeBreaks=Math.floor(balanceMinutes/30); const status=$("balance-status"); status.textContent=wholeBreaks>0?`${wholeBreaks} ${wholeBreaks===1?"HEL RAST":"HELA RASTER"} TILLGÄNGLIG${wholeBreaks===1?"":"A"}`:"INGEN RAST TILLGÄNGLIG"; status.classList.toggle("empty",wholeBreaks===0);
   renderHistory(); updateButtons();
 }
 function toast(message) {
