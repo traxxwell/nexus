@@ -6,6 +6,7 @@ let client = null;
 let workspaceKey = "";
 let balanceMinutes = 0;
 let historyRows = [];
+let visibleHistoryCount = 10;
 
 function localDateKey(date = new Date()) {
   const y = date.getFullYear(), m = String(date.getMonth()+1).padStart(2,"0"), d = String(date.getDate()).padStart(2,"0");
@@ -44,10 +45,11 @@ function updateButtons() {
 function renderHistory() {
   const host=$("history");
   if (!historyRows.length) { host.innerHTML='<div class="empty-state">Inga registreringar ännu.</div>'; return; }
-  host.innerHTML=historyRows.slice(0,7).map(row=>{
+  const visibleRows=historyRows.slice(0,visibleHistoryCount);
+  host.innerHTML=visibleRows.map(row=>{
     const plus=row.kind==="earn";
     return `<div class="history-item"><span class="history-symbol ${plus?"plus":"minus"}">${plus?"＋":"−"}</span><div class="history-copy"><b>${plus?"Ingen rast registrerad":"Uttag av rast"}</b><small>${niceDate(row.event_date)}</small></div><span class="history-amount ${plus?"plus":"minus"}">${plus?"+":"−"}30 min</span><button class="delete-entry" type="button" data-entry-id="${row.id}" aria-label="Ta bort registrering" title="Ta bort">×</button></div>`;
-  }).join("");
+  }).join("") + (historyRows.length>visibleHistoryCount ? `<button class="history-more" type="button" id="history-more">Visa fler (${historyRows.length-visibleHistoryCount})</button>` : "");
 }
 function render() {
   $("balance").textContent=fmtMinutes(balanceMinutes);
@@ -90,6 +92,8 @@ async function runAction(rpc, successMessage) {
   balanceMinutes=data.balance_minutes; historyRows=data.entries||historyRows; render(); toast(successMessage);
 }
 $("history").addEventListener("click",async(event)=>{
+  const moreButton=event.target.closest("#history-more");
+  if(moreButton){ visibleHistoryCount+=10; renderHistory(); return; }
   const button=event.target.closest(".delete-entry");
   if(!button || !client) return;
   const entry=historyRows.find(row=>row.id===button.dataset.entryId);
