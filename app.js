@@ -23,8 +23,7 @@ function niceDate(value) {
 function updateClock() {
   const now = new Date();
   $("clock").textContent = new Intl.DateTimeFormat("sv-SE",{hour:"2-digit",minute:"2-digit"}).format(now);
-  $("date-line").textContent = new Intl.DateTimeFormat("sv-SE",{weekday:"long",day:"numeric",month:"long"}).format(now);
-  $("today-label").textContent = new Intl.DateTimeFormat("en",{weekday:"long",month:"long",day:"numeric"}).format(now).toUpperCase();
+  $("today-label").textContent = new Intl.DateTimeFormat("sv-SE",{weekday:"long",day:"numeric",month:"long"}).format(now).toUpperCase();
   const h=now.getHours();
   $("greeting").textContent = h<10 ? "God morgon." : h<17 ? "Dags att få saker gjorda." : "Dags att varva ner.";
   updateButtons();
