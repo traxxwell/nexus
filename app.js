@@ -20,6 +20,10 @@ function fmtMinutes(total) {
 function niceDate(value) {
   return new Intl.DateTimeFormat("sv-SE",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(new Date(`${value}T12:00:00`));
 }
+function niceTime(value) {
+  if (!value) return "";
+  return new Intl.DateTimeFormat("sv-SE",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Stockholm"}).format(new Date(value));
+}
 function updateClock() {
   const now = new Date();
   $("clock").textContent = new Intl.DateTimeFormat("sv-SE",{hour:"2-digit",minute:"2-digit"}).format(now);
@@ -29,16 +33,15 @@ function updateClock() {
   updateButtons();
 }
 function updateButtons() {
-  const now = new Date(), isWednesday = now.getDay() === 3, today = localDateKey(now);
+  const today = localDateKey();
   const already = historyRows.some(x => x.kind === "earn" && x.event_date === today);
-  $("earn-btn").disabled = !isWednesday || already || !client;
+  $("earn-btn").disabled = already || !client;
   $("spend-btn").disabled = balanceMinutes < 30 || !client;
-  $("earn-btn").querySelector("small").textContent = !isWednesday ? "Tillgänglig på onsdagar" : already ? "Redan registrerad idag" : "Registrera +30 min";
+  $("earn-btn").querySelector("small").textContent = already ? "Redan registrerad idag" : "Registrera +30 min";
   $("bank-message").textContent = !client
     ? "Tidsbanken är inte ansluten ännu. Öppna ⚙ för att koppla molnsynkronisering."
-    : !isWednesday ? "Ingen rast registreras automatiskt. På onsdagar kan du lägga till 30 minuter."
-    : already ? "Dagens rast är redan registrerad. Välkommen tillbaka!"
-    : "Onsdag! Klicka en gång för att lägga till 30 minuter.";
+    : already ? "Dagens uteblivna rast är redan registrerad. Välkommen tillbaka!"
+    : "Du kan registrera utebliven rast vilken dag som helst. Varje registrering ger +30 minuter.";
   $("balance-fill").style.width = `${Math.min(100, balanceMinutes / 300 * 100)}%`;
 }
 function renderHistory() {
@@ -47,7 +50,7 @@ function renderHistory() {
   const visibleRows=historyRows.slice(0,visibleHistoryCount);
   host.innerHTML=visibleRows.map(row=>{
     const plus=row.kind==="earn";
-    return `<div class="history-item"><span class="history-symbol ${plus?"plus":"minus"}">${plus?"＋":"−"}</span><div class="history-copy"><b>${plus?"Ingen rast registrerad":"Uttag av rast"}</b><small>${niceDate(row.event_date)}</small></div><span class="history-amount ${plus?"plus":"minus"}">${plus?"+":"−"}30 min</span><button class="delete-entry" type="button" data-entry-id="${row.id}" aria-label="Ta bort registrering" title="Ta bort">×</button></div>`;
+    return `<div class="history-item"><span class="history-symbol ${plus?"plus":"minus"}">${plus?"＋":"−"}</span><div class="history-copy"><b>${plus?"Ingen rast registrerad":"Uttag av rast"}</b><small>${niceDate(row.event_date)} · ${niceTime(row.created_at)}</small></div><span class="history-amount ${plus?"plus":"minus"}">${plus?"+":"−"}30 min</span><button class="delete-entry" type="button" data-entry-id="${row.id}" aria-label="Ta bort registrering" title="Ta bort">×</button></div>`;
   }).join("") + (historyRows.length>visibleHistoryCount ? `<button class="history-more" type="button" id="history-more">Visa fler (${historyRows.length-visibleHistoryCount})</button>` : "");
 }
 function render() {
@@ -87,7 +90,7 @@ async function runAction(rpc, successMessage) {
   if(!client) return;
   $("earn-btn").disabled=true; $("spend-btn").disabled=true;
   const {data,error}=await client.rpc(rpc,{p_workspace_key:workspaceKey});
-  if(error) { toast(error.message.includes("already")?"Den här onsdagen är redan registrerad.":error.message); updateButtons(); return; }
+  if(error) { toast(error.message.includes("already")?"Utebliven rast är redan registrerad idag.":error.message); updateButtons(); return; }
   balanceMinutes=data.balance_minutes; historyRows=data.entries||historyRows; render(); toast(successMessage);
 }
 $("history").addEventListener("click",async(event)=>{
@@ -115,7 +118,7 @@ $("history").addEventListener("click",async(event)=>{
     toast("Kunde inte ta bort registreringen: "+(err.message||"okänt fel"));
   }
 });
-$("earn-btn").addEventListener("click",()=>runAction("nexus_timebank_earn","30 minuter har lagts till i tidsbanken."));
+$("earn-btn").addEventListener("click",()=>runAction("nexus_timebank_earn","30 minuter har lagts till i Rastbanken."));
 $("spend-btn").addEventListener("click",()=>runAction("nexus_timebank_spend","30 minuter har tagits ut."));
 $("settings-btn").addEventListener("click",()=>{
   const cfg=getSettings(); $("supabase-url").value=cfg.url||""; $("supabase-key").value=cfg.key||""; $("workspace-key").value=cfg.workspace||"";
