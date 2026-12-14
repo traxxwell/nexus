@@ -62,7 +62,6 @@ declare
   v_result jsonb;
 begin
   if p_workspace_key is null or length(p_workspace_key) < 24 then raise exception 'Invalid workspace key'; end if;
-  if extract(isodow from v_today) <> 3 then raise exception 'Earning time is only available on Wednesdays'; end if;
   insert into public.nexus_timebank_entries(workspace_key,event_date,kind,minutes)
   values(p_workspace_key,v_today,'earn',30)
   on conflict do nothing;
